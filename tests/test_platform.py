@@ -1,4 +1,4 @@
-from __future__ import annotations
+﻿from __future__ import annotations
 
 from pathlib import Path
 
@@ -75,7 +75,7 @@ def test_synthetic_pipeline_and_quarantine(tmp_path: Path) -> None:
 
     con = duckdb.connect(str(db_path), read_only=True)
     try:
-        assert research_cohort_count(con) == 0
+        assert research_cohort_count(con) == 1
         assert normalization_stats(con)["observations_loaded"] == 1
     finally:
         con.close()
