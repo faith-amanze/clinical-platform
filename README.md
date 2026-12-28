@@ -25,3 +25,10 @@ Privacy-aware clinical data ingestion, validation, and cohort-query platform bui
 - Medications: 362,661 loaded (0 orphan, 8,549 deduped)
 - Observations: 1,471,367 loaded (0 orphan, 0 unit/range rejected, 9,042 deduped)
 - Cohort (min_k=10): 66 (mean_hba1c: 6.17, min_hba1c: 5.8, max_hba1c: 9.55)
+
+## Handover Summary & Known Caveats
+
+Vectorized CSV-to-DuckDB ingestion (~1.88M rows across patients, conditions, medications, and observations) with HMAC-SHA256 pseudonymization, bounded date shifting ([-180, +180] days), audit_rejections quarantine, shared cohort CTE parity (66 subjects across baseline and shifted DBs), FastAPI min_k gating (403 on suppression), and GitHub Actions CI.
+
+1. Single-query k >= 10 gating does not prevent multi-query differencing or intersection attacks on its own (mitigations: query budgets/audit logging, differential privacy noise, complement suppression).
+2. CI skips test_real_dbs_cohort_parity because local clinical.duckdb and clinical_shifted.duckdb binaries are not tracked in Git.
