@@ -1,0 +1,21 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "clinical-platform"
+version = "0.1.0"
+requires-python = ">=3.10"
+dependencies = [
+    "duckdb>=1.0.0",
+    "pandas>=2.0.0",
+    "fastapi>=0.110.0",
+    "uvicorn>=0.27.0",
+    "pytest>=8.0.0",
+]
+
+[project.scripts]
+clinical-platform = "clinical_platform.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
