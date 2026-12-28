@@ -101,3 +101,22 @@ def test_real_dbs_cohort_parity(monkeypatch: pytest.MonkeyPatch) -> None:
     resp = client.get("/cohort/t2d-metformin-hba1c")
     assert resp.status_code == 200
     assert resp.json()["cohort_size"] == 66
+
+def test_cohort_endpoint_enforces_min_k_403(monkeypatch, tmp_path: Path) -> None:
+    db_path = tmp_path / "small.duckdb"
+    con = duckdb.connect(str(db_path))
+    con.execute(
+        """
+        CREATE TABLE normalization_stats (metric VARCHAR, count BIGINT);
+        CREATE TABLE dim_patients (subject_id VARCHAR, birth_date DATE);
+        CREATE TABLE fact_conditions (subject_id VARCHAR, code VARCHAR);
+        CREATE TABLE fact_medications (subject_id VARCHAR, drug_generic VARCHAR, start_date DATE);
+        CREATE TABLE fact_observations (subject_id VARCHAR, code VARCHAR, unit VARCHAR, value_num DOUBLE, obs_date DATE);
+        """
+    )
+    con.close()
+
+    monkeypatch.setenv("CLINICAL_DB_PATH", str(db_path))
+    client = TestClient(app)
+    resp = client.get("/cohort/t2d-metformin-hba1c?min_k=10")
+    assert resp.status_code == 403
